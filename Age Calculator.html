@@ -1,0 +1,400 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Age Portrait Studio</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #101629, #25204b, #503477);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 15px;
+    color: white;
+}
+
+.container {
+    width: 100%;
+    max-width: 460px;
+    background: rgba(255,255,255,0.09);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 30px;
+    border-radius: 25px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 8px;
+    font-size: 30px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #c8c5df;
+    margin-bottom: 28px;
+    font-size: 14px;
+}
+
+label {
+    display: block;
+    margin-bottom: 9px;
+    font-size: 14px;
+    color: #e4dcff;
+}
+
+input {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    outline: none;
+    font-size: 15px;
+}
+
+.upload {
+    background: rgba(255,255,255,0.92);
+    color: #333;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #a855f7, #6366f1);
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(168,85,247,0.4);
+}
+
+#message {
+    color: #ffaaaa;
+    text-align: center;
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+/* PORTRAIT CARD */
+
+.card {
+    display: none;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    margin-top: 30px;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+    animation: appear 0.7s ease;
+}
+
+.card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to top,
+        rgba(0,0,0,0.9),
+        transparent 55%
+    );
+}
+
+.card-info {
+    position: absolute;
+    z-index: 2;
+    bottom: 25px;
+    left: 22px;
+    color: white;
+}
+
+.card-info .small {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #d8b4fe;
+    margin-bottom: 7px;
+}
+
+.card-info h2 {
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.card-info p {
+    font-size: 15px;
+    color: #e4e4e7;
+    margin-top: 8px;
+}
+
+.card-tag {
+    position: absolute;
+    z-index: 2;
+    top: 18px;
+    right: 18px;
+    border: 1px solid rgba(255,255,255,0.5);
+    background: rgba(0,0,0,0.2);
+    backdrop-filter: blur(8px);
+    padding: 8px 13px;
+    border-radius: 30px;
+    font-size: 11px;
+    letter-spacing: 2px;
+}
+
+.download {
+    margin-top: 17px;
+    background: linear-gradient(90deg, #ec4899, #8b5cf6);
+    display: none;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>✦ Age Portrait Studio</h1>
+
+    <p class="subtitle">
+        Turn your memories into a beautiful portrait.
+    </p>
+
+    <label for="dob">Date of Birth</label>
+    <input type="date" id="dob">
+
+    <label for="photo">Upload Your Photograph</label>
+    <input type="file" id="photo" class="upload"
+           accept="image/*">
+
+    <button onclick="generateCard()">
+        Generate My Portrait ✨
+    </button>
+
+    <p id="message"></p>
+
+    <!-- GENERATED CARD -->
+
+    <div class="card" id="card">
+
+        <img id="preview" src="" alt="Your portrait">
+
+        <div class="card-tag">
+            TIMELESS MOMENTS
+        </div>
+
+        <div class="card-info">
+
+            <p class="small">MY JOURNEY</p>
+
+            <h2 id="ageText">20 Years</h2>
+
+            <p id="dateText">A life full of memories</p>
+
+        </div>
+
+    </div>
+
+    <button class="download" id="downloadBtn"
+            onclick="downloadCard()">
+        Download My Card ↓
+    </button>
+
+</div>
+
+
+<script>
+
+function generateCard() {
+
+    const dob = document.getElementById("dob").value;
+    const photo = document.getElementById("photo").files[0];
+
+    const message = document.getElementById("message");
+    const card = document.getElementById("card");
+
+    message.innerText = "";
+    card.style.display = "none";
+
+    if (!dob || !photo) {
+        message.innerText =
+        "Please enter DOB and upload your photograph!";
+        return;
+    }
+
+    const [year, month, day] = dob.split("-").map(Number);
+
+    const birth = new Date(year, month - 1, day);
+    const today = new Date();
+
+    if (
+        birth.getFullYear() !== year ||
+        birth.getMonth() !== month - 1 ||
+        birth.getDate() !== day ||
+        birth > today
+    ) {
+        message.innerText = "Please enter a valid date of birth!";
+        return;
+    }
+
+    // Calculate exact age
+
+    let years = today.getFullYear() - year;
+    let months = today.getMonth() - (month - 1);
+    let days = today.getDate() - day;
+
+    if (days < 0) {
+        months--;
+
+        let previousMonthDays =
+            new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+
+        days += previousMonthDays;
+    }
+
+    if (months < 0) {
+        years--;
+        months += 12;
+    }
+
+    // Display age on card
+
+    document.getElementById("ageText").innerText =
+        years + " Years";
+
+    document.getElementById("dateText").innerText =
+        months + " Months  •  " + days + " Days";
+
+    // Display uploaded photo
+
+    const reader = new FileReader();
+
+    reader.onload = function(e) {
+
+        document.getElementById("preview").src = e.target.result;
+
+        card.style.display = "block";
+
+        document.getElementById("downloadBtn").style.display =
+            "block";
+
+    };
+
+    reader.readAsDataURL(photo);
+
+}
+
+
+// Download card as image
+
+function downloadCard() {
+
+    const card = document.getElementById("card");
+    const img = document.getElementById("preview");
+
+    const canvas = document.createElement("canvas");
+
+    canvas.width = 800;
+    canvas.height = 1000;
+
+    const ctx = canvas.getContext("2d");
+
+    // Draw photo
+
+    ctx.drawImage(img, 0, 0, 800, 1000);
+
+    // Gradient overlay
+
+    const gradient = ctx.createLinearGradient(0, 350, 0, 1000);
+
+    gradient.addColorStop(0, "rgba(0,0,0,0)");
+    gradient.addColorStop(1, "rgba(0,0,0,0.9)");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 800, 1000);
+
+    // Top label
+
+    ctx.fillStyle = "white";
+    ctx.font = "20px Arial";
+    ctx.textAlign = "right";
+    ctx.fillText("TIMELESS MOMENTS", 750, 65);
+
+    // Age text at bottom left
+
+    ctx.textAlign = "left";
+
+    ctx.fillStyle = "#d8b4fe";
+    ctx.font = "22px Arial";
+    ctx.fillText("MY JOURNEY", 45, 850);
+
+    ctx.fillStyle = "white";
+    ctx.font = "bold 65px Arial";
+
+    const age = document.getElementById("ageText").innerText;
+
+    ctx.fillText(age, 45, 920);
+
+    ctx.fillStyle = "#eeeeee";
+    ctx.font = "24px Arial";
+
+    ctx.fillText(
+        document.getElementById("dateText").innerText,
+        45, 960
+    );
+
+    // Download
+
+    const link = document.createElement("a");
+
+    link.download = "My-Age-Portrait.png";
+    link.href = canvas.toDataURL("image/png");
+
+    link.click();
+
+}
+
+</script>
+
+</body>
+</html>
